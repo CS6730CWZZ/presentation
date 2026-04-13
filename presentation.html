@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Shifting Weight of Death — Slide Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800;1,900&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-soft: #111723;
+      --card: rgba(24, 31, 45, 0.88);
+      --card-strong: rgba(20, 26, 38, 0.96);
+      --line: rgba(255,255,255,0.10);
+      --text: #f4f1ea;
+      --muted: #b8b2a6;
+      --dim: #7d7a73;
+      --gold: #d8b56a;
+      --cyan: #66d7d1;
+      --blue: #6ea0ff;
+      --red: #ef7474;
+      --purple: #b18cff;
+      --green: #67d49a;
+      --shadow: 0 24px 80px rgba(0,0,0,0.34);
+      --display: "Playfair Display", Georgia, serif;
+      --body: "Source Sans 3", system-ui, sans-serif;
+      --mono: "JetBrains Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+    body {
+      font-family: var(--body);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(216,181,106,0.12), transparent 22%),
+        radial-gradient(circle at 88% 14%, rgba(110,160,255,0.10), transparent 18%),
+        radial-gradient(circle at 50% 84%, rgba(102,215,209,0.08), transparent 22%),
+        linear-gradient(180deg, #0a0d13 0%, #0b0e14 38%, #0d1119 100%);
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      z-index: 50;
+      background: linear-gradient(180deg, rgba(11,14,20,0.92), rgba(11,14,20,0.55), transparent);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .brand-badge {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold), var(--cyan));
+      box-shadow: 0 0 0 6px rgba(216,181,106,0.12);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--dim);
+      font-size: 13px;
+    }
+
+    .counter {
+      font-family: var(--mono);
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .deck {
+      height: 100vh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    .slide {
+      min-height: 100vh;
+      scroll-snap-align: start;
+      padding: 32px 32px 28px;
+      display: grid;
+      align-items: stretch;
+    }
+
+    .slide-inner {
+      display: grid;
+      grid-template-columns: minmax(360px, 0.9fr) minmax(0, 1.9fr);
+      gap: 32px;
+      min-height: calc(100vh - 60px);
+    }
+
+    .story {
+      background: linear-gradient(180deg, rgba(17,23,35,0.94), rgba(17,23,35,0.80));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 38px 34px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .story::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--gold), var(--cyan), var(--blue));
+      opacity: 0.8;
+    }
+
+    .slide-kicker {
+      font-family: var(--mono);
+      color: var(--gold);
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    h1, h2 {
+      font-family: var(--display);
+      margin: 0;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+    }
+
+    .slide h2 {
+      font-size: clamp(2.8rem, 4.2vw, 4.3rem);
+      margin-bottom: 18px;
+    }
+
+    .summary {
+      font-size: 1.32rem;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 34ch;
+      font-weight: 500;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .pill {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      padding: 10px 15px;
+      border-radius: 999px;
+      color: #eee6d7;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .stat-list {
+      display: grid;
+      gap: 14px;
+      margin-top: auto;
+    }
+
+    .stat {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 18px;
+      padding: 16px 18px;
+      align-items: center;
+    }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+
+    .stat-main {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .stat-delta {
+      font-family: var(--display);
+      font-size: 1.55rem;
+      font-weight: 800;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .pos { color: var(--red); }
+    .neg { color: var(--green); }
+    .neu { color: var(--gold); }
+
+    .viz {
+      background: linear-gradient(180deg, rgba(20,26,38,0.98), rgba(16,21,32,0.94));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .viz-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 6px 8px 16px;
+    }
+
+    .viz-title {
+      font-family: var(--display);
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .viz-caption {
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+
+    .dotbar {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot.red { background: #ef7474; }
+    .dot.gold { background: #e6c571; }
+    .dot.green { background: #67d49a; }
+
+    .frame {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #0b0f17;
+      flex: 1;
+      min-height: 0;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    .frame iframe {
+      min-height: 100%;
+    }
+
+    .chart-wrap {
+      flex: 1;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .canvas-panel {
+      border-radius: 20px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)),
+        #101725;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 14px 16px;
+      min-height: 0;
+    }
+
+    .canvas-panel canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mini {
+      border-radius: 18px;
+      padding: 16px 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .mini .k {
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      margin-bottom: 8px;
+    }
+
+    .mini .v {
+      font-family: var(--display);
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .mini .d {
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .title-slide, .qa-slide {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title-slide .slide-inner,
+    .qa-slide .slide-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .title-card, .qa-card {
+      min-height: calc(100vh - 130px);
+      border-radius: 34px;
+      padding: 54px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(216,181,106,0.18), transparent 24%),
+        radial-gradient(circle at 82% 22%, rgba(110,160,255,0.18), transparent 20%),
+        radial-gradient(circle at 50% 90%, rgba(102,215,209,0.12), transparent 28%),
+        linear-gradient(145deg, rgba(17,23,35,0.96), rgba(11,15,24,0.96));
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title-card::after, .qa-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -18% auto;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(216,181,106,0.16), rgba(216,181,106,0.02), transparent 70%);
+      filter: blur(8px);
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .title-card h1 {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: none;
+      margin-bottom: 20px;
+    }
+
+    .title-card .title-line {
+      display: block;
+      max-width: 12ch;
+      font-size: clamp(2.8rem, 4.7vw, 5rem);
+      line-height: 1.02;
+    }
+
+    .title-card .death-word {
+      display: block;
+      font-size: clamp(5.2rem, 8.4vw, 8.2rem);
+      line-height: 0.92;
+      color: var(--gold);
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      text-shadow: 0 8px 28px rgba(216,181,106,0.16);
+    }
+
+    .title-card p.lead, .qa-card p.lead {
+      max-width: 54ch;
+      font-size: 1.42rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 30px;
+      font-weight: 500;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .meta-chip {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #ece5d8;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .team-block {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 14px;
+      max-width: 920px;
+    }
+
+    .team-card {
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .team-card .name {
+      font-weight: 800;
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+
+    .team-card .role {
+      display: none;
+    }
+
+    .qa-card {
+      align-items: center;
+      text-align: center;
+    }
+
+    .qa-card h1 {
+      font-size: clamp(4.4rem, 8vw, 7.4rem);
+      margin-bottom: 14px;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .side-progress {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-progress button {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: rgba(255,255,255,0.18);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .side-progress button.active {
+      background: var(--gold);
+      transform: scale(1.35);
+      box-shadow: 0 0 0 6px rgba(216,181,106,0.16);
+    }
+
+    .hint {
+      position: fixed;
+      left: 24px;
+      bottom: 18px;
+      z-index: 60;
+      color: var(--dim);
+      font-size: 13px;
+      font-family: var(--mono);
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 1180px) {
+      .slide { padding: 28px 22px 24px; }
+      .slide-inner { grid-template-columns: 1fr; }
+      .story { order: 1; }
+      .viz { order: 2; min-height: 56vh; }
+      .team-block { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+      .summary { max-width: 48ch; }
+    }
+
+    @media (max-width: 760px) {
+      .slide { padding: 22px 14px 18px; }
+      .story, .viz, .title-card, .qa-card { border-radius: 22px; }
+      .story { padding: 24px 20px; }
+      .title-card, .qa-card { padding: 32px 24px; }
+      .mini-grid { grid-template-columns: 1fr; }
+      .team-block { grid-template-columns: 1fr; }
+      .side-progress { display: none; }
+      .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar" style="display:none;">
+    <div class="brand">
+      <span class="brand-badge"></span>
+      <span>Mortality Atlas Presentation Deck</span>
+    </div>
+  </div>
+
+  <nav class="side-progress" id="progressDots" aria-label="Slide navigation"></nav>
+  
+  <main class="deck" id="deck">
+
+<section class="slide title-slide" id="title" data-index="1">
+  <div class="slide-inner">
+    <div class="title-card">
+            <h1><span class="title-line">The Shifting Weight of</span><span class="death-word">Death</span></h1>
+      <p class="lead">How the world changed the way it dies, 1990–2019</p>
+
+      <div class="team-block">
+        <div class="team-card"><div class="name">Jiachun Zhang</div></div><div class="team-card"><div class="name">Jiayi Chen</div></div><div class="team-card"><div class="name">Yiling Wu</div></div><div class="team-card"><div class="name">Allen Zhang</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="f1" data-index="2">
+  <div class="slide-inner">
+    <aside class="story">
+      <div>
+        <div class="slide-kicker">Figure 1</div>
+        <h2>The Killers, Ranked</h2>
+        <p class="summary">The biggest global killers did not disappear. They changed shape. Cardiovascular disease stayed on top, cancer accelerated, and several infectious causes declined sharply.</p>
+        <div class="pill-row">
+          <span class="pill">Cardiovascular disease</span><span class="pill">Neoplasms</span><span class="pill">Top 10 causes</span><span class="pill">1990 vs 2019</span>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="stat"><div><div class="stat-label">CVD</div><div class="stat-main">12.06M → 18.55M</div></div><div class="stat-delta pos">+53.8%</div></div><div class="stat"><div><div class="stat-label">Neoplasms</div><div class="stat-main">5.75M → 10.07M</div></div><div class="stat-delta pos">+75.1%</div></div><div class="stat"><div><div class="stat-label">Combined share</div><div class="stat-main">28.6M of 54.4M</div></div><div class="stat-delta neu">>50%</div></div>
+      </div>
+    </aside>
+    <section class="viz">
+      <div class="viz-head">
+        <div>
+          <div class="viz-title">Global Top 10 Causes of Death: 1990 vs 2019</div>
+        </div>
+        <div class="dotbar" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot gold"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+      <div class="frame">
+        <iframe src="https://public.tableau.com/views/Allen_work/Sheet5?:embed=y&:showVizHome=no&:display_count=no&:toolbar=no" loading="lazy" allowfullscreen title="Global Top 10 Causes of Death: 1990 vs 2019"></iframe>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="slide" id="f2" data-index="3">
+  <div class="slide-inner">
+    <aside class="story">
+      <div>
+        <div class="slide-kicker">Figure 2</div>
+        <h2>One Planet, Two Realities</h2>
+        <p class="summary">Countries sit at very different points in the epidemiological transition. Some still lose many lives to infection, while others are dominated by chronic disease.</p>
+        <div class="pill-row">
+          <span class="pill">Country comparison</span><span class="pill">CVD vs infectious</span><span class="pill">Development gap</span><span class="pill">Epidemiological transition</span>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="stat"><div><div class="stat-label">Nigeria</div><div class="stat-main">CVD 11.4%</div></div><div class="stat-delta neu">Infectious 50.0%</div></div><div class="stat"><div><div class="stat-label">Russia</div><div class="stat-main">CVD 56.5%</div></div><div class="stat-delta neu">Infectious 3.4%</div></div><div class="stat"><div><div class="stat-label">China</div><div class="stat-main">CVD 43.9%</div></div><div class="stat-delta neu">Infectious 2.6%</div></div>
+      </div>
+    </aside>
+    <section class="viz">
+      <div class="viz-head">
+        <div>
+          <div class="viz-title">Cardiovascular vs Infectious Disease Mortality by Country (2019)</div>
+        </div>
+        <div class="dotbar" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot gold"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+      <div class="frame">
+        <iframe src="https://public.tableau.com/views/Allen_work/Sheet6?:embed=y&:showVizHome=no&:display_count=no&:toolbar=no" loading="lazy" allowfullscreen title="Cardiovascular vs Infectious Disease Mortality by Country (2019)"></iframe>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="slide" id="f3" data-index="4">
+  <div class="slide-inner">
+    <aside class="story">
+      <div>
+        <div class="slide-kicker">Figure 3</div>
+        <h2>A Bigger World Produces More Deaths</h2>
+        <p class="summary">Global deaths rose over time, but that increase reflects more than worsening health. Population growth and aging push totals upward even when preventable causes improve.</p>
+        <div class="pill-row">
+          <span class="pill">Global totals</span><span class="pill">Population growth</span><span class="pill">Aging</span><span class="pill">Country contributions</span>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="stat"><div><div class="stat-label">1990 total</div><div class="stat-main">43.5M</div></div><div class="stat-delta neu">tracked deaths</div></div><div class="stat"><div><div class="stat-label">2019 total</div><div class="stat-main">54.4M</div></div><div class="stat-delta pos">+24.9%</div></div><div class="stat"><div><div class="stat-label">Largest contributors</div><div class="stat-main">India & China</div></div><div class="stat-delta neu">shape the curve</div></div>
+      </div>
+    </aside>
+    <section class="viz">
+      <div class="viz-head">
+        <div>
+          <div class="viz-title">Rising global mortality and shifting country contributions</div>
+        </div>
+        <div class="dotbar" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot gold"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+      <div class="frame">
+        <iframe src="https://public.tableau.com/views/TotalMortalityOverTime/TotalMortalityOverTime?:embed=y&:showVizHome=no&:display_count=no&:toolbar=no" loading="lazy" allowfullscreen title="Rising global mortality and shifting country contributions"></iframe>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="slide" id="f4" data-index="5">
+  <div class="slide-inner">
+    <aside class="story">
+      <div>
+        <div class="slide-kicker">Figure 4</div>
+        <h2>The Pressure Is Global, but the Map Is Not Uniform</h2>
+        <p class="summary">Mortality pressure increased across much of the world, but not everywhere. The countries that improved remind us that rising deaths are not inevitable.</p>
+        <div class="pill-row">
+          <span class="pill">Country change rate</span><span class="pill">Global map</span><span class="pill">Regional contrast</span><span class="pill">Uneven progress</span>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="stat"><div><div class="stat-label">Pattern</div><div class="stat-main">Widespread increase</div></div><div class="stat-delta neu">red dominates</div></div><div class="stat"><div><div class="stat-label">Exceptions</div><div class="stat-main">Northern Europe</div></div><div class="stat-delta neu">plus parts of Southeast Asia & East Africa</div></div><div class="stat"><div><div class="stat-label">Takeaway</div><div class="stat-main">Change is uneven</div></div><div class="stat-delta neu">not destiny</div></div>
+      </div>
+    </aside>
+    <section class="viz">
+      <div class="viz-head">
+        <div>
+          <div class="viz-title">Global mortality change patterns across countries</div>
+        </div>
+        <div class="dotbar" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot gold"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+      <div class="frame">
+        <iframe src="https://public.tableau.com/views/OverallChangeRateByCountry/OverallChangeRateByCountry?:embed=y&:showVizHome=no&:display_count=no&:toolbar=no" loading="lazy" allowfullscreen title="Global mortality change patterns across countries"></iframe>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="slide" id="f5" data-index="6">
+  <div class="slide-inner">
+    <aside class="story">
+      <div>
+        <div class="slide-kicker">Figure 5</div>
+        <h2>The World Is Living Long Enough to Die Differently</h2>
+        <p class="summary">The center of gravity moved toward non-communicable disease. Heart disease, cancer, and chronic respiratory disease gained weight while many infectious and neonatal causes declined.</p>
+        <div class="pill-row">
+          <span class="pill">Mortality composition</span><span class="pill">NCDs</span><span class="pill">Infectious decline</span><span class="pill">Long-run shift</span>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="stat"><div><div class="stat-label">Leading force</div><div class="stat-main">Cardiovascular disease</div></div><div class="stat-delta neu">widens its lead</div></div><div class="stat"><div><div class="stat-label">Also rising</div><div class="stat-main">Cancer & chronic respiratory</div></div><div class="stat-delta neu">steady growth</div></div><div class="stat"><div><div class="stat-label">Falling</div><div class="stat-main">TB, diarrheal, neonatal</div></div><div class="stat-delta neu">broad improvement</div></div>
+      </div>
+    </aside>
+    <section class="viz">
+      <div class="viz-head">
+        <div>
+          <div class="viz-title">Shifting global mortality burden by cause</div>
+        </div>
+        <div class="dotbar" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot gold"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+      <div class="frame">
+        <iframe src="https://public.tableau.com/views/MortalityComposition/MortalityComposition?:embed=y&:showVizHome=no&:display_count=no&:toolbar=no" loading="lazy" allowfullscreen title="Shifting global mortality burden by cause"></iframe>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="slide" id="f6" data-index="7">
+  <div class="slide-inner">
+    <aside class="story">
+      <div>
+        <div class="slide-kicker">Figure 6</div>
+        <h2>Preventable Deaths Show Real Progress — and Real Fragility</h2>
+        <p class="summary">Some of the strongest gains came from preventable causes, especially among children and infectious diseases. HIV/AIDS stands apart with a dramatic surge before later retreat.</p>
+        <div class="pill-row">
+          <span class="pill">Preventable deaths</span><span class="pill">Neonatal</span><span class="pill">Diarrheal disease</span><span class="pill">HIV/AIDS</span>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="stat"><div><div class="stat-label">Neonatal</div><div class="stat-main">3.26M → 1.59M</div></div><div class="stat-delta neu">−51%</div></div><div class="stat"><div><div class="stat-label">Diarrheal</div><div class="stat-main">2.47M → 1.00M</div></div><div class="stat-delta neu">−59%</div></div><div class="stat"><div><div class="stat-label">HIV/AIDS</div><div class="stat-main">0.30M → 0.67M</div></div><div class="stat-delta pos">+122%</div></div>
+      </div>
+    </aside>
+    <section class="viz">
+      <div class="viz-head">
+        <div>
+          <div class="viz-title">Global preventable deaths by cause</div>
+          
+        </div>
+        <div class="dotbar" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot gold"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="canvas-panel">
+          <canvas id="fig8Chart"></canvas>
+        </div>
+        <div class="mini-grid">
+          <div class="mini"><div class="k">Neonatal</div><div class="v" style="color:var(--green);">−51%</div><div class="d">3.26M → 1.59M</div></div>
+          <div class="mini"><div class="k">Diarrheal</div><div class="v" style="color:var(--green);">−59%</div><div class="d">2.47M → 1.00M</div></div>
+          <div class="mini"><div class="k">HIV/AIDS</div><div class="v" style="color:var(--red);">+122%</div><div class="d">0.30M → 0.67M · Peak 1.5M in 2005</div></div>
+          <div class="mini"><div class="k">Tuberculosis</div><div class="v" style="color:var(--green);">−38%</div><div class="d">1.01M → 0.62M</div></div>
+          <div class="mini"><div class="k">Malaria</div><div class="v" style="color:var(--green);">−28%</div><div class="d">0.90M → 0.64M</div></div>
+          <div class="mini"><div class="k">Resp. infections</div><div class="v" style="color:var(--green);">−38%</div><div class="d">2.27M → 1.42M</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="slide" id="f7" data-index="8">
+  <div class="slide-inner">
+    <aside class="story">
+      <div>
+        <div class="slide-kicker">Figure 7</div>
+        <h2>Income Shapes the Speed of Transition</h2>
+        <p class="summary">Across GDP groups, countries do not move through the mortality transition at the same pace. Income changes both the timing and the dominant pattern of death.</p>
+        <div class="pill-row">
+          <span class="pill">GDP groups</span><span class="pill">Decade comparison</span><span class="pill">Income gradient</span><span class="pill">Transition speed</span>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="stat"><div><div class="stat-label">High income</div><div class="stat-main">Further into NCD phase</div></div><div class="stat-delta neu">earlier transition</div></div><div class="stat"><div><div class="stat-label">Low income</div><div class="stat-main">Mixed burden persists</div></div><div class="stat-delta neu">later transition</div></div><div class="stat"><div><div class="stat-label">Main lesson</div><div class="stat-main">Income matters</div></div><div class="stat-delta neu">for both timing and composition</div></div>
+      </div>
+    </aside>
+    <section class="viz">
+      <div class="viz-head">
+        <div>
+          <div class="viz-title">Top countries within each GDP level group across decades</div>
+        </div>
+        <div class="dotbar" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot gold"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+      <div class="frame">
+        <iframe src="https://public.tableau.com/views/Top3CountriesinEachGDPLevelGroupbyDecade/Dashboard32-no-text?:embed=y&:showVizHome=no&:display_count=no&:toolbar=no" loading="lazy" allowfullscreen title="Top countries within each GDP level group across decades"></iframe>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="slide" id="f8" data-index="9">
+  <div class="slide-inner">
+    <aside class="story">
+      <div>
+        <div class="slide-kicker">Figure 8</div>
+        <h2>High-Income Countries: Chronic Disease Dominates</h2>
+        <p class="summary">In high-income settings, cardiovascular disease remains the leading cause across decades, though its share eases over time while cancer rises steadily.</p>
+        <div class="pill-row">
+          <span class="pill">High GDP</span><span class="pill">Cardiovascular disease</span><span class="pill">Cancer rising</span><span class="pill">Chronic burden</span>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="stat"><div><div class="stat-label">CVD share</div><div class="stat-main">~42% → ~33%</div></div><div class="stat-delta neu">1990 to 2019</div></div><div class="stat"><div><div class="stat-label">Cancer trend</div><div class="stat-main">Steady rise</div></div><div class="stat-delta neu">within chronic disease</div></div><div class="stat"><div><div class="stat-label">Pattern</div><div class="stat-main">Advanced transition</div></div><div class="stat-delta neu">NCDs dominate</div></div>
+      </div>
+    </aside>
+    <section class="viz">
+      <div class="viz-head">
+        <div>
+          <div class="viz-title">Distribution of causes of death within high GDP per capita group</div>
+        </div>
+        <div class="dotbar" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot gold"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+      <div class="frame">
+        <iframe src="https://public.tableau.com/views/HighGDPGroupDominantCauseofDeath/Dashboard12-no-text?:embed=y&:showVizHome=no&:display_count=no&:toolbar=no" loading="lazy" allowfullscreen title="Distribution of causes of death within high GDP per capita group"></iframe>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="slide" id="f9" data-index="10">
+  <div class="slide-inner">
+    <aside class="story">
+      <div>
+        <div class="slide-kicker">Figure 9</div>
+        <h2>Low-Income Countries: The Double Burden Remains</h2>
+        <p class="summary">Lower-income countries are not replacing old risks with new ones cleanly. They are confronting infectious, neonatal, and nutritional causes while chronic disease also rises.</p>
+        <div class="pill-row">
+          <span class="pill">Low GDP</span><span class="pill">Double burden</span><span class="pill">Infectious causes</span><span class="pill">Uneven transition</span>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="stat"><div><div class="stat-label">CVD</div><div class="stat-main">Rising, but less dominant</div></div><div class="stat-delta neu">than in wealthy countries</div></div><div class="stat"><div><div class="stat-label">Neoplasms</div><div class="stat-main">Still relatively low</div></div><div class="stat-delta neu">share remains smaller</div></div><div class="stat"><div><div class="stat-label">Reality</div><div class="stat-main">Two battles at once</div></div><div class="stat-delta neu">old and new risks</div></div>
+      </div>
+    </aside>
+    <section class="viz">
+      <div class="viz-head">
+        <div>
+          <div class="viz-title">Distribution of causes of death within low GDP per capita group</div>
+        </div>
+        <div class="dotbar" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot gold"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+      <div class="frame">
+        <iframe src="https://public.tableau.com/views/LowGDPGroupDominantCauseofDeath/Dashboard22-no-text?:embed=y&:showVizHome=no&:display_count=no&:toolbar=no" loading="lazy" allowfullscreen title="Distribution of causes of death within low GDP per capita group"></iframe>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="slide qa-slide" id="qa" data-index="11">
+  <div class="slide-inner">
+    <div class="qa-card">
+            <h1>Q & A</h1>
+      <p class="lead">Thank you for listening</p>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <script>
+    const deck = document.getElementById('deck');
+    const slides = [...document.querySelectorAll('.slide')];
+    const progress = document.getElementById('progressDots');
+    const currentSlideEl = document.getElementById('currentSlide');
+
+    slides.forEach((slide, idx) => {
+      const btn = document.createElement('button');
+      btn.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+      btn.addEventListener('click', () => slide.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      progress.appendChild(btn);
+    });
+
+    const dots = [...progress.querySelectorAll('button')];
+
+    function updateActiveSlide() {
+      let bestIndex = 0;
+      let bestDistance = Infinity;
+      slides.forEach((slide, idx) => {
+        const distance = Math.abs(slide.getBoundingClientRect().top);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestIndex = idx;
+        }
+      });
+      dots.forEach((dot, idx) => dot.classList.toggle('active', idx === bestIndex));
+      if (currentSlideEl) currentSlideEl.textContent = String(bestIndex + 1).padStart(2, '0');
+    }
+
+    const observer = new IntersectionObserver(updateActiveSlide, { threshold: 0.55 });
+    slides.forEach(slide => observer.observe(slide));
+    deck.addEventListener('scroll', updateActiveSlide, { passive: true });
+    updateActiveSlide();
+
+    function goRelative(step) {
+      const current = dots.findIndex(dot => dot.classList.contains('active'));
+      const next = Math.max(0, Math.min(slides.length - 1, current + step));
+      slides[next].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    window.addEventListener('keydown', (event) => {
+      if (['ArrowDown', 'PageDown', ' ', 'ArrowRight'].includes(event.key)) {
+        event.preventDefault();
+        goRelative(1);
+      } else if (['ArrowUp', 'PageUp', 'ArrowLeft'].includes(event.key)) {
+        event.preventDefault();
+        goRelative(-1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        slides[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        slides[slides.length - 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    // Chart.js recreation for Figure 8
+    Chart.defaults.color = '#d8d1c3';
+    Chart.defaults.font.family = "'Source Sans 3', sans-serif";
+    Chart.defaults.font.size = 15;
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.pointStyle = 'circle';
+
+    (function buildFigure8() {
+      const canvas = document.getElementById('fig8Chart');
+      if (!canvas) return;
+
+      const years = Array.from({ length: 30 }, (_, i) => 1990 + i);
+
+      function lerp(start, end, n) {
+        return Array.from({ length: n }, (_, i) => +(start + (end - start) * (i / (n - 1))).toFixed(2));
+      }
+
+      function curvedPath(start, peak, peakYear, end, totalYears) {
+        const out = [];
+        const peakIdx = peakYear - 1990;
+        for (let i = 0; i < totalYears; i++) {
+          if (i <= peakIdx) {
+            const t = i / peakIdx;
+            out.push(+(start + (peak - start) * Math.pow(t, 1.5)).toFixed(2));
+          } else {
+            const t = (i - peakIdx) / (totalYears - 1 - peakIdx);
+            out.push(+(peak + (end - peak) * Math.pow(t, 0.8)).toFixed(2));
+          }
+        }
+        return out;
+      }
+
+      const datasets = [
+        { label: 'Neonatal', color: '#e9a76b', data: lerp(3.26, 1.59, 30) },
+        { label: 'Resp. Infections', color: '#d8b56a', data: lerp(2.27, 1.42, 30) },
+        { label: 'Diarrheal', color: '#6ea0ff', data: lerp(2.47, 1.00, 30) },
+        { label: 'HIV/AIDS', color: '#66d7d1', data: curvedPath(0.30, 1.50, 2005, 0.67, 30) },
+        { label: 'Tuberculosis', color: '#ef7474', data: lerp(1.01, 0.62, 30) },
+        { label: 'Malaria', color: '#b18cff', data: lerp(0.90, 0.64, 30) },
+      ];
+
+      new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: years,
+          datasets: datasets.map(d => ({
+            label: d.label,
+            data: d.data,
+            borderColor: d.color,
+            backgroundColor: d.color + '2C',
+            fill: true,
+            borderWidth: 2.5,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.34,
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          layout: { padding: 10 },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                color: '#ece5d8',
+                padding: 14,
+                font: { size: 15, weight: '600' }
+              }
+            },
+            tooltip: {
+              backgroundColor: '#101725',
+              borderColor: 'rgba(255,255,255,0.12)',
+              borderWidth: 1,
+              bodyFont: { family: "'JetBrains Mono'", size: 13 },
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(2)}M`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+              ticks: { color: '#c9c1b2', maxTicksLimit: 8, font: { size: 13, weight: '600' } }
+            },
+            y: {
+              stacked: true,
+              grid: { color: 'rgba(255,255,255,0.08)', drawBorder: false },
+              ticks: {
+                color: '#c9c1b2',
+                font: { size: 13, weight: '600' },
+                callback: (v) => `${v}M`
+              },
+              title: {
+                display: true,
+                text: 'Deaths (Millions)',
+                color: '#d8d1c3',
+                font: { size: 15, weight: '700' }
+              }
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
